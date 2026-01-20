@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ETHRA Ads Intelligence | Corporate Dashboard</title>
+    <link rel="icon" type="image/png" href="logo%20coruja%20gradiente.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/painel-ads.css">
+    <style>
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .sidebar-active { background-color: #1e293b; color: white; }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+    <!-- Sidebar -->
+    <aside class="fixed left-0 top-0 h-full w-20 lg:w-64 bg-slate-950 text-white transition-all duration-300 z-50">
+        <div class="p-6 flex items-center gap-3">
+            <img src="logo%20coruja%20gradiente.png" class="w-10 h-10 rounded-xl shadow-lg shadow-indigo-500/20 object-cover" alt="ETHRA Logo">
+            <span class="text-xl font-black tracking-tighter hidden lg:block">ETHRA <span class="text-indigo-400">AI</span></span>
+        </div>
+        
+        <nav class="mt-8 px-3 space-y-1">
+            <button onclick="showTab('overview', this)" class="sidebar-btn sidebar-active w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span class="font-semibold text-sm hidden lg:block">Dashboard</span>
+            </button>
+            <button onclick="showTab('analysis', this)" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group text-slate-400 hover:bg-slate-900 hover:text-white">
+                <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                <span class="font-semibold text-sm hidden lg:block">Análise de Risco</span>
+            </button>
+            <button onclick="showTab('simulator', this)" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group text-slate-400 hover:bg-slate-900 hover:text-white">
+                <i data-lucide="calculator" class="w-5 h-5"></i>
+                <span class="font-semibold text-sm hidden lg:block">Simulador ROI</span>
+            </button>
+            <button onclick="showTab('report', this)" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group text-slate-400 hover:bg-slate-900 hover:text-white">
+                <i data-lucide="file-text" class="w-5 h-5"></i>
+                <span class="font-semibold text-sm hidden lg:block">Relatório Final</span>
+            </button>
+
+            <div class="pt-4 mt-4 border-t border-slate-800">
+                <a href="index.html" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group text-slate-400 hover:bg-slate-900 hover:text-white">
+                    <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    <span class="font-semibold text-sm hidden lg:block">Voltar ao Início</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="ml-20 lg:ml-64 p-6 lg:p-10 transition-all duration-300">
+        <header class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div>
+                <div class="flex items-center gap-2 text-indigo-600 font-bold text-xs uppercase tracking-[0.2em] mb-2">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    Governança em Tempo Real
+                </div>
+                <h1 class="text-4xl font-black text-slate-900 tracking-tight">Estratégia de Media Paga</h1>
+            </div>
+            <div class="flex items-center gap-3 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="px-4 py-2 bg-slate-100 rounded-xl text-xs font-bold flex items-center gap-2">
+                    <i data-lucide="calendar" class="w-4 h-4 text-slate-400"></i> Últimos 19 dias
+                </div>
+                <div class="h-6 w-px bg-slate-200"></div>
+                <div class="flex gap-1">
+                    <button class="p-2 bg-indigo-50 text-indigo-600 rounded-lg hover:bg-indigo-100 transition" title="Meta Ads"><i data-lucide="facebook" class="w-4 h-4"></i></button>
+                    <button class="p-2 bg-slate-50 text-slate-400 rounded-lg hover:bg-slate-100 transition" title="Google Ads"><i data-lucide="globe" class="w-4 h-4"></i></button>
+                </div>
+                <button onclick="window.print()" class="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold transition hover:shadow-lg hover:shadow-indigo-500/30 flex items-center gap-2">
+                    <i data-lucide="download" class="w-4 h-4"></i> Exportar
+                </button>
+            </div>
+        </header>
+
+        <!-- Aba: Overview -->
+        <div id="overview" class="tab-content active space-y-8 animate-in fade-in duration-700">
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+                <!-- Card 1 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-24 h-24 -mr-8 -mt-8 bg-indigo-50 rounded-full transition-transform group-hover:scale-125"></div>
+                    <div class="relative z-10">
+                        <div class="flex justify-between items-center mb-4">
+                            <div class="p-3 bg-indigo-100 text-indigo-600 rounded-xl">
+                                <i data-lucide="dollar-sign" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-xs font-black flex items-center text-emerald-600">
+                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i> 14.2%
+                            </span>
+                        </div>
+                        <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Verba Alocada</p>
+                        <p class="text-3xl font-black text-slate-900 mt-1">R$ 29.100</p>
+                    </div>
+                </div>
+                <!-- Card 2 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-24 h-24 -mr-8 -mt-8 bg-emerald-50 rounded-full transition-transform group-hover:scale-125"></div>
+                    <div class="relative z-10">
+                        <div class="flex justify-between items-center mb-4">
+                            <div class="p-3 bg-emerald-100 text-emerald-600 rounded-xl">
+                                <i data-lucide="target" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-xs font-black flex items-center text-emerald-600">
+                                <i data-lucide="arrow-down-right" class="w-4 h-4 text-emerald-600"></i> 3.1%
+                            </span>
+                        </div>
+                        <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">CPA Ponderado</p>
+                        <p class="text-3xl font-black text-slate-900 mt-1">R$ 54.19</p>
+                    </div>
+                </div>
+                <!-- Card 3 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-24 h-24 -mr-8 -mt-8 bg-amber-50 rounded-full transition-transform group-hover:scale-125"></div>
+                    <div class="relative z-10">
+                        <div class="flex justify-between items-center mb-4">
+                            <div class="p-3 bg-amber-100 text-amber-600 rounded-xl">
+                                <i data-lucide="trending-up" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-xs font-black flex items-center text-emerald-600">
+                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i> 8.4%
+                            </span>
+                        </div>
+                        <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">ROAS Médio</p>
+                        <p class="text-3xl font-black text-slate-900 mt-1">2.8x</p>
+                    </div>
+                </div>
+                <!-- Card 4 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-24 h-24 -mr-8 -mt-8 bg-blue-50 rounded-full transition-transform group-hover:scale-125"></div>
+                    <div class="relative z-10">
+                        <div class="flex justify-between items-center mb-4">
+                            <div class="p-3 bg-blue-100 text-blue-600 rounded-xl">
+                                <i data-lucide="users" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-xs font-black flex items-center text-emerald-600">
+                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i> 12.0%
+                            </span>
+                        </div>
+                        <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Conversões</p>
+                        <p class="text-3xl font-black text-slate-900 mt-1">537</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Chart Area -->
+            <div class="grid grid-cols-1 xl:grid-cols-4 gap-8">
+                <!-- Chart: Spend vs ROAS -->
+                <div class="xl:col-span-3 bg-white p-8 rounded-3xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-8">
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-900">Performance Financeira</h3>
+                            <p class="text-xs text-slate-400 font-medium mt-1">Correlação entre Investimento e Retorno (ROAS)</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <span class="flex items-center gap-1 text-[10px] font-bold uppercase text-slate-500"><span class="w-2 h-2 rounded-full bg-indigo-500"></span> Investimento</span>
+                            <span class="flex items-center gap-1 text-[10px] font-bold uppercase text-slate-500"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> ROAS</span>
+                        </div>
+                    </div>
+                    <div class="h-[400px]">
+                        <canvas id="efficiencyChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart: Share of Voice / Distribution -->
+                <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm flex flex-col">
+                    <h3 class="text-lg font-bold text-slate-900 mb-6">Share por Canal</h3>
+                    <div class="relative flex-grow flex items-center justify-center">
+                        <canvas id="platformChart"></canvas>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                            <span class="text-3xl font-black text-slate-900">3</span>
+                            <span class="text-[10px] uppercase font-bold text-slate-400">Canais</span>
+                        </div>
+                    </div>
+                    <div class="mt-6 space-y-3">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="flex items-center gap-2 font-bold text-slate-600"><span class="w-2 h-2 rounded-full bg-blue-600"></span> Meta Ads</span>
+                            <span class="font-black text-slate-900">55%</span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="flex items-center gap-2 font-bold text-slate-600"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Google Ads</span>
+                            <span class="font-black text-slate-900">30%</span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="flex items-center gap-2 font-bold text-slate-600"><span class="w-2 h-2 rounded-full bg-sky-600"></span> LinkedIn</span>
+                            <span class="font-black text-slate-900">15%</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Mini Insight -->
+                    <div class="mt-6 pt-6 border-t border-slate-100">
+                        <div class="flex gap-3 items-start">
+                            <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500 shrink-0 mt-0.5"></i>
+                            <p class="text-xs text-slate-500 leading-relaxed">
+                                <strong class="text-slate-800">Oportunidade:</strong> O LinkedIn apresenta o maior ticket médio (R$ 4.2k), apesar do menor volume.
+                            </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aba: Analysis -->
+        <div id="analysis" class="tab-content space-y-8 animate-in fade-in duration-500">
+            <!-- Risk Overview Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 relative overflow-hidden">
+                    <div class="absolute right-0 top-0 w-24 h-24 bg-rose-50 rounded-bl-full -mr-4 -mt-4 z-0"></div>
+                    <div class="w-14 h-14 rounded-xl bg-rose-100 flex items-center justify-center text-rose-600 relative z-10">
+                        <i data-lucide="alert-octagon" class="w-7 h-7"></i>
+                    </div>
+                    <div class="relative z-10">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Risco Global</p>
+                        <h3 class="text-3xl font-black text-slate-900">Crítico <span class="text-sm text-rose-500 font-bold">(72/100)</span></h3>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 relative overflow-hidden">
+                    <div class="absolute right-0 top-0 w-24 h-24 bg-amber-50 rounded-bl-full -mr-4 -mt-4 z-0"></div>
+                    <div class="w-14 h-14 rounded-xl bg-amber-100 flex items-center justify-center text-amber-600 relative z-10">
+                        <i data-lucide="wallet" class="w-7 h-7"></i>
+                    </div>
+                    <div class="relative z-10">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Budget em Risco</p>
+                        <h3 class="text-3xl font-black text-slate-900">R$ 4.250 <span class="text-sm text-slate-400 font-bold">/mês</span></h3>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 relative overflow-hidden">
+                    <div class="absolute right-0 top-0 w-24 h-24 bg-blue-50 rounded-bl-full -mr-4 -mt-4 z-0"></div>
+                    <div class="w-14 h-14 rounded-xl bg-blue-100 flex items-center justify-center text-blue-600 relative z-10">
+                        <i data-lucide="droplets" class="w-7 h-7"></i>
+                    </div>
+                    <div class="relative z-10">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Saturação</p>
+                        <h3 class="text-3xl font-black text-slate-900">Alta <span class="text-sm text-slate-400 font-bold">(Freq 4.8x)</span></h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Risk Radar Chart -->
+                <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm lg:col-span-1">
+                    <h3 class="text-lg font-bold text-slate-900 mb-6">Dimensões de Risco</h3>
+                    <div class="relative h-64 flex items-center justify-center">
+                        <canvas id="riskRadarChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Mitigation Actions -->
+                <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm lg:col-span-2">
+                    <h3 class="text-lg font-bold text-slate-900 mb-6">Ações de Mitigação Recomendadas</h3>
+                    <div class="space-y-4">
+                        <div class="flex gap-4 p-5 bg-rose-50 rounded-2xl border border-rose-100 items-start transition hover:shadow-md">
+                            <div class="bg-white p-2 rounded-lg text-rose-600 shadow-sm"><i data-lucide="refresh-ccw" class="w-5 h-5"></i></div>
+                            <div>
+                                <h4 class="font-bold text-rose-900 text-sm">Renovação Criativa Urgente</h4>
+                                <p class="text-xs text-rose-700 mt-1 leading-relaxed">A campanha "B2C_Sales_Retargeting" atingiu frequência de 4.8x. O CTR caiu 40% nos últimos 3 dias, indicando cegueira de banner.</p>
+                                <button class="mt-3 px-4 py-2 bg-white border border-rose-200 text-rose-600 text-[10px] font-black uppercase tracking-wide rounded-lg hover:bg-rose-600 hover:text-white transition shadow-sm">Gerar Novos Criativos</button>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 p-5 bg-amber-50 rounded-2xl border border-amber-100 items-start transition hover:shadow-md">
+                            <div class="bg-white p-2 rounded-lg text-amber-600 shadow-sm"><i data-lucide="sliders" class="w-5 h-5"></i></div>
+                            <div>
+                                <h4 class="font-bold text-amber-900 text-sm">Ajuste de Bid Cap</h4>
+                                <p class="text-xs text-amber-700 mt-1 leading-relaxed">O CPA da campanha "B2B_Enterprise" está 25% acima da meta. Sugerimos reduzir o teto de lance manual para preservar margem.</p>
+                                <button class="mt-3 px-4 py-2 bg-white border border-amber-200 text-amber-600 text-[10px] font-black uppercase tracking-wide rounded-lg hover:bg-amber-600 hover:text-white transition shadow-sm">Aplicar Ajuste (-10%)</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+                <div class="p-8 border-b border-slate-100 flex justify-between items-center">
+                    <h3 class="text-xl font-bold uppercase tracking-tight">Matriz de Saúde das Campanhas</h3>
+                    <div class="flex gap-2">
+                        <button class="p-2 hover:bg-slate-100 rounded-lg"><i data-lucide="filter" class="w-5 h-5 text-slate-400"></i></button>
+                        <button class="p-2 hover:bg-slate-100 rounded-lg"><i data-lucide="refresh-cw" class="w-5 h-5 text-slate-400"></i></button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-50 text-slate-400 text-[10px] uppercase font-black tracking-widest">
+                            <tr>
+                                <th class="px-8 py-4">Estrutura</th>
+                                <th class="px-8 py-4">Budget</th>
+                                <th class="px-8 py-4">CTR</th>
+                                <th class="px-8 py-4">CPC</th>
+                                <th class="px-8 py-4">CPM</th>
+                                <th class="px-8 py-4">Eficiência</th>
+                                <th class="px-8 py-4">Frequência</th>
+                                <th class="px-8 py-4">Veredito ETHRA</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100" id="campaignTable">
+                            <!-- JS Inject -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aba: Simulator -->
+        <div id="simulator" class="tab-content space-y-6 animate-in fade-in duration-500">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Controls Panel -->
+                <div class="bg-slate-950 text-white p-8 rounded-3xl lg:col-span-1 shadow-xl h-fit">
+                    <div class="flex justify-between items-center mb-8">
+                        <h2 class="text-xl font-bold flex items-center gap-2">
+                            <i data-lucide="sliders" class="w-5 h-5 text-indigo-400"></i> Parâmetros
+                        </h2>
+                        <button onclick="resetSimulator()" class="text-[10px] font-bold uppercase tracking-widest text-slate-500 hover:text-white transition flex items-center gap-2 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-800 hover:border-slate-600"><i data-lucide="rotate-ccw" class="w-3 h-3"></i> Reset</button>
+                    </div>
+                    
+                    <div class="space-y-8">
+                        <!-- Budget Slider -->
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center">
+                                <label class="text-xs font-bold uppercase tracking-widest text-slate-400">Escala de Budget</label>
+                                <span id="multiplierValue" class="text-xl font-black text-indigo-400">1.0x</span>
+                            </div>
+                            <input type="range" min="0.5" max="3" step="0.1" value="1" id="budgetRange" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500">
+                            <div class="flex justify-between text-[9px] font-bold text-slate-600 uppercase">
+                                <span>Reduzir</span>
+                                <span>Manter</span>
+                                <span>Agressivo</span>
+                            </div>
+                        </div>
+
+                        <!-- Ticket Médio Input -->
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold uppercase tracking-widest text-slate-400">Ticket Médio (R$)</label>
+                            <div class="relative">
+                                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 font-bold">R$</span>
+                                <input type="number" id="ticketInput" value="150" class="w-full bg-slate-900 border border-slate-800 rounded-xl py-3 pl-10 pr-4 font-bold text-white outline-none focus:border-indigo-500 transition">
+                            </div>
+                        </div>
+
+                        <!-- Scenario Select -->
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold uppercase tracking-widest text-slate-400">Cenário de Mercado</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="setScenario('pessimistic')" class="scenario-btn p-2 rounded-lg border border-slate-800 bg-slate-900 text-[10px] font-bold uppercase hover:bg-slate-800 transition text-slate-400" data-scenario="pessimistic">Conservador</button>
+                                <button onclick="setScenario('realistic')" class="scenario-btn p-2 rounded-lg border-indigo-500 bg-indigo-600 text-white text-[10px] font-bold uppercase shadow-lg shadow-indigo-500/20 transition-all" data-scenario="realistic">Realista</button>
+                                <button onclick="setScenario('optimistic')" class="scenario-btn p-2 rounded-lg border border-slate-800 bg-slate-900 text-[10px] font-bold uppercase hover:bg-slate-800 transition text-slate-400" data-scenario="optimistic">Otimista</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 pt-8 border-t border-slate-800">
+                        <div class="flex items-start gap-3">
+                            <i data-lucide="info" class="w-5 h-5 text-slate-500 shrink-0 mt-0.5"></i>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                O modelo utiliza regressão linear baseada nos últimos 19 dias para projetar a saturação de CPA e elasticidade de demanda.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results & Chart -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Investimento</p>
+                            <p id="simSpend" class="text-xl font-black text-slate-900">R$ 29.100</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Receita Prevista</p>
+                            <p id="simRevenue" class="text-xl font-black text-emerald-600">R$ 81.480</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">ROAS</p>
+                            <p id="simRoas" class="text-xl font-black text-indigo-600">2.8x</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Lucro Bruto</p>
+                            <p id="simProfit" class="text-xl font-black text-slate-900">R$ 52.380</p>
+                        </div>
+                    </div>
+
+                    <!-- Chart -->
+                    <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm h-[400px] relative flex flex-col">
+                        <h3 class="text-sm font-bold text-slate-900 mb-6 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-indigo-500"></span> Curva de Eficiência Marginal
+                        </h3>
+                        <div class="flex-grow relative">
+                            <canvas id="simulatorChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aba: Report -->
+        <div id="report" class="tab-content space-y-6 animate-in fade-in duration-500 max-w-4xl mx-auto">
+            <div class="bg-white p-16 rounded-[2.5rem] border border-slate-200 shadow-2xl print:shadow-none print:border-none">
+                <!-- Header -->
+                <div class="flex justify-between items-start mb-12 border-b border-slate-100 pb-8">
+                    <div class="flex gap-6 items-center">
+                        <img src="logo%20coruja%20gradiente.png" class="w-16 h-16 rounded-2xl shadow-2xl object-cover" alt="ETHRA Logo">
+                        <div>
+                            <h2 class="text-3xl font-black text-slate-900 tracking-tighter uppercase">ETHRA <span class="text-indigo-600">ADVISORY</span></h2>
+                            <p class="text-slate-400 font-bold uppercase tracking-widest text-[10px] mt-1">Intelligence Report v2.5</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs font-black text-slate-900 mb-1" id="reportDate">DATA: --/--/----</p>
+                        <p class="text-[10px] text-slate-400 uppercase tracking-widest">Confidencial - Uso Executivo</p>
+                    </div>
+                </div>
+
+                <div class="space-y-10">
+                    <!-- Executive Summary -->
+                    <section>
+                        <h3 class="text-xs font-black uppercase tracking-[0.3em] text-indigo-600 mb-4 flex items-center gap-3">
+                            <div class="h-0.5 w-8 bg-indigo-600"></div>
+                            Diagnóstico Executivo
+                        </h3>
+                        <div class="bg-slate-50 p-8 rounded-3xl border border-slate-100 text-base text-slate-700 leading-relaxed font-medium italic" id="reportSummary">
+                            <!-- JS Injected -->
+                        </div>
+                    </section>
+
+                    <!-- Key Metrics Grid -->
+                    <div class="grid grid-cols-4 gap-4 py-6 border-y border-slate-100">
+                        <div class="text-center">
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Investimento</p>
+                            <p class="text-xl font-black text-slate-900" id="reportSpend">-</p>
+                        </div>
+                        <div class="text-center border-l border-slate-100">
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Conversões</p>
+                            <p class="text-xl font-black text-slate-900" id="reportConvs">-</p>
+                        </div>
+                        <div class="text-center border-l border-slate-100">
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">CPA Médio</p>
+                            <p class="text-xl font-black text-slate-900" id="reportCpa">-</p>
+                        </div>
+                        <div class="text-center border-l border-slate-100">
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">ROAS Est.</p>
+                            <p class="text-xl font-black text-indigo-600" id="reportRoas">-</p>
+                        </div>
+                    </div>
+
+                    <!-- Analysis Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="p-6 bg-emerald-50/50 rounded-3xl border border-emerald-100">
+                            <h4 class="text-xs font-black uppercase tracking-widest text-emerald-600 mb-4 flex items-center gap-2">
+                                <i data-lucide="trending-up" class="w-4 h-4"></i> Destaques Positivos
+                            </h4>
+                            <ul class="text-sm text-slate-600 space-y-3" id="reportStrengths">
+                                <!-- JS Injected -->
+                            </ul>
+                        </div>
+                        <div class="p-6 bg-rose-50/50 rounded-3xl border border-rose-100">
+                            <h4 class="text-xs font-black uppercase tracking-widest text-rose-600 mb-4 flex items-center gap-2">
+                                <i data-lucide="alert-triangle" class="w-4 h-4"></i> Pontos de Atenção
+                            </h4>
+                            <ul class="text-sm text-slate-600 space-y-3" id="reportWeaknesses">
+                                <!-- JS Injected -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Action Plan -->
+                    <section>
+                        <h3 class="text-xs font-black uppercase tracking-[0.3em] text-slate-900 mb-4">Plano de Ação Recomendado</h3>
+                        <div class="space-y-3" id="reportActions">
+                            <!-- JS Injected -->
+                        </div>
+                    </section>
+
+                    <!-- Footer -->
+                    <div class="pt-12 mt-4 border-t border-slate-100 flex justify-between items-center">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white">
+                                <i data-lucide="bot" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold text-slate-900 text-xs">Gerado por ETHRA AI</p>
+                                <p class="text-[9px] text-slate-400 uppercase tracking-wider">Análise Preditiva v2.5</p>
+                            </div>
+                        </div>
+                        <button onclick="window.print()" class="px-6 py-2 bg-slate-900 text-white rounded-xl font-bold text-xs hover:bg-slate-800 transition shadow-lg flex items-center gap-2">
+                            <i data-lucide="printer" class="w-4 h-4"></i> Imprimir Relatório
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- Configuração e Inicialização ---
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initCharts();
+            populateAnalysisTable();
+            initSimulator();
+            generateReportContent();
+        });
+
+        // --- Lógica de Abas ---
+        function showTab(tabId, btn) {
+            // Esconder todas as abas
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            // Mostrar aba selecionada
+            const target = document.getElementById(tabId);
+            target.classList.add('active');
+            
+            // Atualizar Sidebar
+            document.querySelectorAll('.sidebar-btn').forEach(el => {
+                el.classList.remove('sidebar-active', 'bg-slate-900', 'text-white');
+                el.classList.add('text-slate-400', 'hover:bg-slate-900', 'hover:text-white');
+            });
+            btn.classList.add('sidebar-active', 'bg-slate-900', 'text-white');
+            btn.classList.remove('text-slate-400', 'hover:bg-slate-900', 'hover:text-white');
+        }
+
+        // --- Gráficos (Chart.js) ---
+        function initCharts() {
+            // 1. Efficiency Chart (Spend vs ROAS)
+            const ctxEff = document.getElementById('efficiencyChart').getContext('2d');
+            new Chart(ctxEff, {
+                type: 'line',
+                data: {
+                    labels: ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Atual'],
+                    datasets: [{
+                        label: 'Investimento (R$)',
+                        data: [12000, 15500, 18200, 24000, 29100],
+                        borderColor: '#6366f1', // Indigo
+                        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                        tension: 0.4,
+                        yAxisID: 'y'
+                    }, {
+                        label: 'ROAS',
+                        data: [3.2, 3.0, 2.9, 2.7, 2.8],
+                        borderColor: '#10b981', // Emerald
+                        borderDash: [5, 5],
+                        tension: 0.4,
+                        yAxisID: 'y1'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    scales: {
+                        y: { type: 'linear', display: true, position: 'left', grid: { display: false } },
+                        y1: { type: 'linear', display: true, position: 'right', grid: { display: false } }
+                    }
+                }
+            });
+
+            // 2. Platform Chart (Doughnut)
+            const ctxPlat = document.getElementById('platformChart').getContext('2d');
+            new Chart(ctxPlat, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Meta Ads', 'Google Ads', 'LinkedIn'],
+                    datasets: [{
+                        data: [55, 30, 15],
+                        backgroundColor: ['#2563eb', '#f43f5e', '#0284c7'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { cutout: '75%', plugins: { legend: { display: false } } }
+            });
+
+            // 3. Risk Radar
+            const ctxRisk = document.getElementById('riskRadarChart').getContext('2d');
+            new Chart(ctxRisk, {
+                type: 'radar',
+                data: {
+                    labels: ['Saturação', 'CPA', 'Criativo', 'Técnico', 'Concorrência'],
+                    datasets: [{
+                        label: 'Nível de Risco',
+                        data: [85, 65, 90, 30, 55],
+                        backgroundColor: 'rgba(244, 63, 94, 0.2)',
+                        borderColor: '#f43f5e',
+                        pointBackgroundColor: '#f43f5e'
+                    }]
+                },
+                options: {
+                    scales: { r: { suggesteMin: 0, suggestMax: 100 } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        // --- Tabela de Análise ---
+        function populateAnalysisTable() {
+            const data = [
+                { name: 'B2C_Retargeting_Q1', budget: 'R$ 8.5k', ctr: '0.8%', cpc: 'R$ 4.20', cpm: 'R$ 35', eff: 'Baixa', freq: '4.8x', status: 'Pausar' },
+                { name: 'B2B_LeadGen_Cold', budget: 'R$ 12k', ctr: '1.2%', cpc: 'R$ 12.50', cpm: 'R$ 150', eff: 'Média', freq: '1.2x', status: 'Otimizar' },
+                { name: 'Inst_BrandAwareness', budget: 'R$ 5k', ctr: '2.5%', cpc: 'R$ 1.10', cpm: 'R$ 12', eff: 'Alta', freq: '2.1x', status: 'Escalar' },
+                { name: 'Google_Search_Brand', budget: 'R$ 3.6k', ctr: '15%', cpc: 'R$ 0.45', cpm: '-', eff: 'Alta', freq: '-', status: 'Manter' },
+            ];
+
+            const tbody = document.getElementById('campaignTable');
+            tbody.innerHTML = data.map(row => `
+                <tr class="hover:bg-slate-50 transition group">
+                    <td class="px-8 py-4 font-bold text-slate-700 group-hover:text-indigo-600 transition">${row.name}</td>
+                    <td class="px-8 py-4 text-slate-600 text-xs font-bold">${row.budget}</td>
+                    <td class="px-8 py-4 text-slate-600 text-xs">${row.ctr}</td>
+                    <td class="px-8 py-4 text-slate-600 text-xs">${row.cpc}</td>
+                    <td class="px-8 py-4 text-slate-600 text-xs">${row.cpm}</td>
+                    <td class="px-8 py-4"><span class="px-2 py-1 rounded text-[10px] font-black uppercase ${row.eff === 'Alta' ? 'bg-emerald-100 text-emerald-600' : row.eff === 'Baixa' ? 'bg-rose-100 text-rose-600' : 'bg-amber-100 text-amber-600'}">${row.eff}</span></td>
+                    <td class="px-8 py-4 text-slate-600 text-xs">${row.freq}</td>
+                    <td class="px-8 py-4 font-bold text-xs ${row.status === 'Pausar' ? 'text-rose-600' : row.status === 'Escalar' ? 'text-emerald-600' : 'text-indigo-600'}">${row.status}</td>
+                </tr>
+            `).join('');
+        }
+
+        // --- Simulador ---
+        let simulatorChart;
+        function initSimulator() {
+            const ctxSim = document.getElementById('simulatorChart').getContext('2d');
+            simulatorChart = new Chart(ctxSim, {
+                type: 'line',
+                data: {
+                    labels: ['-50%', '-25%', 'Atual', '+25%', '+50%', '+100%'],
+                    datasets: [{
+                        label: 'Receita Projetada',
+                        data: [45000, 62000, 81480, 95000, 105000, 118000],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { grid: { display: false } } }
+                }
+            });
+
+            // Event Listeners
+            document.getElementById('budgetRange').addEventListener('input', updateSimulator);
+            document.getElementById('ticketInput').addEventListener('input', updateSimulator);
+        }
+
+        function updateSimulator() {
+            const multiplier = parseFloat(document.getElementById('budgetRange').value);
+            const ticket = parseFloat(document.getElementById('ticketInput').value) || 0;
+            
+            // Base values
+            const baseSpend = 29100;
+            const baseConvs = 537;
+            
+            // Calc
+            const newSpend = baseSpend * multiplier;
+            // Diminishing returns logic (simple approximation)
+            const efficiencyFactor = multiplier > 1 ? 1 / (multiplier ** 0.3) : 1; 
+            const newConvs = Math.round(baseConvs * multiplier * efficiencyFactor);
+            const newRevenue = newConvs * ticket;
+            const newRoas = newSpend > 0 ? (newRevenue / newSpend).toFixed(2) : 0;
+            const newProfit = newRevenue - newSpend;
+
+            // Update UI
+            document.getElementById('multiplierValue').innerText = multiplier.toFixed(1) + 'x';
+            document.getElementById('simSpend').innerText = 'R$ ' + newSpend.toLocaleString('pt-BR');
+            document.getElementById('simRevenue').innerText = 'R$ ' + newRevenue.toLocaleString('pt-BR');
+            document.getElementById('simRoas').innerText = newRoas + 'x';
+            document.getElementById('simProfit').innerText = 'R$ ' + newProfit.toLocaleString('pt-BR');
+
+            // Update Chart Data (Dynamic shift)
+            const dataPoints = [0.5, 0.75, 1, 1.25, 1.5, 2].map(m => {
+                const s = baseSpend * m;
+                const eff = m > 1 ? 1 / (m ** 0.3) : 1;
+                const c = baseConvs * m * eff;
+                return c * ticket;
+            });
+            
+            simulatorChart.data.datasets[0].data = dataPoints;
+            simulatorChart.update();
+        }
+
+        function setScenario(type) {
+            const range = document.getElementById('budgetRange');
+            if (type === 'pessimistic') range.value = 0.8;
+            if (type === 'realistic') range.value = 1.0;
+            if (type === 'optimistic') range.value = 1.5;
+            updateSimulator();
+            
+            // Visual feedback on buttons
+            document.querySelectorAll('.scenario-btn').forEach(b => {
+                if(b.dataset.scenario === type) {
+                    b.classList.remove('border-slate-800', 'text-slate-400');
+                    b.classList.add('border-indigo-500', 'bg-indigo-600', 'text-white');
+                } else {
+                    b.classList.add('border-slate-800', 'text-slate-400');
+                    b.classList.remove('border-indigo-500', 'bg-indigo-600', 'text-white');
+                }
+            });
+        }
+
+        function resetSimulator() {
+            document.getElementById('budgetRange').value = 1;
+            document.getElementById('ticketInput').value = 150;
+            setScenario('realistic');
+            updateSimulator();
+        }
+
+        // --- Relatório ---
+        function generateReportContent() {
+            const date = new Date().toLocaleDateString('pt-BR');
+            document.getElementById('reportDate').innerText = `DATA: ${date}`;
+
+            // Summary
+            document.getElementById('reportSummary').innerHTML = `
+                "A conta apresenta uma saúde geral <strong>estável</strong>, com ROAS de 2.8x (dentro da meta). 
+                Entretanto, identificamos um risco crítico de <strong>saturação criativa</strong> nas campanhas de Retargeting (Meta Ads), 
+                o que elevou o CPA em 14% na última semana. A oportunidade imediata reside na realocação de 15% da verba 
+                para o LinkedIn Ads, que demonstra alta eficiência em tickets acima de R$ 4k."
+            `;
+
+            // Metrics
+            document.getElementById('reportSpend').innerText = 'R$ 29.100';
+            document.getElementById('reportConvs').innerText = '537';
+            document.getElementById('reportCpa').innerText = 'R$ 54,19';
+            document.getElementById('reportRoas').innerText = '2.8x';
+
+            // Lists
+            const strengths = [
+                'Taxa de conversão do Google Search (15%) acima do benchmark.',
+                'Estabilidade técnica do Pixel e API de Conversões.',
+                'Crescimento de 12% no volume de leads qualificados.'
+            ];
+            document.getElementById('reportStrengths').innerHTML = strengths.map(s => `<li class="flex gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-emerald-500 shrink-0"></i> ${s}</li>`).join('');
+
+            const weaknesses = [
+                'Frequência de anúncios de Retargeting atingiu 4.8x (Risco de fadiga).',
+                'CPA no Mobile subiu 8% vs Desktop.',
+                'Criativos de vídeo com baixa retenção após 3 segundos.'
+            ];
+            document.getElementById('reportWeaknesses').innerHTML = weaknesses.map(w => `<li class="flex gap-2"><i data-lucide="x-circle" class="w-4 h-4 text-rose-500 shrink-0"></i> ${w}</li>`).join('');
+
+            const actions = [
+                { title: 'Renovação Criativa', desc: 'Produzir 3 novas variações de vídeo para combater a fadiga no Meta Ads.', priority: 'Alta' },
+                { title: 'Ajuste de Bid Cap', desc: 'Reduzir teto de lance em 10% nas campanhas de Topo de Funil.', priority: 'Média' },
+                { title: 'Expansão de Público', desc: 'Testar Lookalike 3% baseado em compradores de alto valor (LTV).', priority: 'Média' }
+            ];
+            document.getElementById('reportActions').innerHTML = actions.map(a => `
+                <div class="flex justify-between items-center p-4 bg-slate-50 rounded-xl border border-slate-100">
+                    <div>
+                        <h5 class="font-bold text-slate-900 text-xs">${a.title}</h5>
+                        <p class="text-[10px] text-slate-500 mt-0.5">${a.desc}</p>
+                    </div>
+                    <span class="px-2 py-1 rounded text-[9px] font-black uppercase ${a.priority === 'Alta' ? 'bg-rose-100 text-rose-600' : 'bg-indigo-100 text-indigo-600'}">${a.priority}</span>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
